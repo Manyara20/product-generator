@@ -1,63 +1,160 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useCallback } from "react";
+import { ProductData } from "@/app/types";
+import ProductForm from "@/app/components/ProductForm";
+import PosterPreview from "@/app/components/PosterPreview";
+
+const defaultProduct: ProductData = {
+  name: "",
+  price: "",
+  currency: "KSh",
+  description: "",
+  imageFile: null,
+  imageUrl: null,
+  store: "cabello",
+  discount: "",
+  badge: "",
+};
 
 export default function Home() {
+  const [product, setProduct] = useState<ProductData>(defaultProduct);
+  const [triggerGenerate, setTriggerGenerate] = useState(0);
+  const [isGenerating, setIsGenerating] = useState(false);
+
+  const handleChange = useCallback((data: Partial<ProductData>) => {
+    setProduct((prev) => ({ ...prev, ...data }));
+  }, []);
+
+  function handleGenerate() {
+    setIsGenerating(true);
+    setTriggerGenerate((n) => n + 1);
+  }
+
+  function handleGenerateComplete() {
+    setIsGenerating(false);
+  }
+
+  const isCabello = product.store === "cabello";
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+    <div className="min-h-screen bg-gray-50">
+      {/* Header */}
+      <header
+        className="border-b"
+        style={{
+          background: isCabello
+            ? "linear-gradient(135deg, #0a0820 0%, #110d2a 60%, #07091a 100%)"
+            : "linear-gradient(135deg, #0a0f1e 0%, #1e3a5f 100%)",
+          borderColor: isCabello ? "#d022b840" : "#1e3a5f",
+        }}
+      >
+        <div className="max-w-6xl mx-auto px-6 py-5 flex items-center justify-between">
+          <div>
+            <h1
+              className="text-2xl font-black tracking-tight"
+              style={{ color: "#ffffff" }}
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              {isCabello ? (
+                <>
+                  <span
+                    style={{
+                      background: "linear-gradient(90deg, #2596be, #d022b8)",
+                      WebkitBackgroundClip: "text",
+                      WebkitTextFillColor: "transparent",
+                    }}
+                  >
+                    Cabello
+                  </span>{" "}
+                  <span style={{ color: "#ffffff" }}>Poster Studio</span>
+                </>
+              ) : (
+                <>
+                  <span style={{ color: "#2596be" }}>Pro</span>
+                  <span className="text-white">touch</span> Poster Studio
+                </>
+              )}
+            </h1>
+            <p
+              className="text-sm mt-0.5"
+              style={{ color: isCabello ? "rgba(208,34,184,0.75)" : "rgba(148,209,235,0.7)" }}
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+              {isCabello
+                ? "Create beautiful posters for your baby store"
+                : "Generate sleek tech product posters"}
+            </p>
+          </div>
+
+          {/* Baby & Kids badge — stylish kids style */}
+          {isCabello ? (
+            <div
+              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold"
+              style={{
+                background: "linear-gradient(135deg, rgba(37,150,190,0.15), rgba(208,34,184,0.15))",
+                border: "1.5px solid #d022b8",
+                color: "transparent",
+                backgroundClip: "unset",
+              }}
+            >
+              <span style={{ fontSize: "15px" }}>✦</span>
+              <span
+                style={{
+                  background: "linear-gradient(90deg, #2596be, #d022b8)",
+                  WebkitBackgroundClip: "text",
+                  WebkitTextFillColor: "transparent",
+                  fontStyle: "italic",
+                  fontFamily: "Georgia, serif",
+                  fontSize: "13px",
+                  fontWeight: 700,
+                  letterSpacing: "0.04em",
+                }}
+              >
+                Baby &amp; Kids
+              </span>
+              <span style={{ fontSize: "15px", color: "#d022b8" }}>✦</span>
+            </div>
+          ) : (
+            <div
+              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold"
+              style={{
+                background: "rgba(37,150,190,0.15)",
+                color: "#2596be",
+                border: "1px solid #2596be30",
+              }}
+            >
+              <span>💻</span>
+              <span>Laptops &amp; iPhones</span>
+            </div>
+          )}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </header>
+
+      {/* Main layout */}
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          {/* Left: Form */}
+          <div>
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
+              <h2 className="text-base font-bold text-gray-800 mb-5">Product Details</h2>
+              <ProductForm
+                product={product}
+                onChange={handleChange}
+                onGenerate={handleGenerate}
+                isGenerating={isGenerating}
+              />
+            </div>
+          </div>
+
+          {/* Right: Preview */}
+          <div>
+            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 sticky top-6">
+              <PosterPreview
+                product={product}
+                triggerGenerate={triggerGenerate}
+                onGenerateComplete={handleGenerateComplete}
+              />
+            </div>
+          </div>
         </div>
       </main>
     </div>
