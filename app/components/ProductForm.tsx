@@ -1,23 +1,24 @@
 "use client";
 
 import { useRef } from "react";
-import { ProductData, StoreTheme } from "@/app/types";
-import { storeConfigs } from "@/app/lib/storeConfigs";
+import { ProductData, StoreConfig, StoreTheme } from "@/app/types";
 import StoreSelector from "./StoreSelector";
 import Image from "next/image";
 
 interface Props {
   product: ProductData;
+  config: StoreConfig;
   onChange: (data: Partial<ProductData>) => void;
   onGenerate: () => void;
   isGenerating: boolean;
+  showStoreSelector?: boolean;
 }
 
-export default function ProductForm({ product, onChange, onGenerate, isGenerating }: Props) {
+export default function ProductForm({ product, config, onChange, onGenerate, isGenerating, showStoreSelector = true }: Props) {
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const config = storeConfigs[product.store];
-  const isCabello = product.store === "cabello";
-  const accent = isCabello ? "#f97316" : "#2596be";
+  const isCabello = config.id === "cabello";
+  const isCustom = config.id === "custom";
+  const accent = config.primaryColor;
 
   function handleImageChange(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -34,7 +35,9 @@ export default function ProductForm({ product, onChange, onGenerate, isGeneratin
 
   return (
     <div className="space-y-5">
-      <StoreSelector selected={product.store} onChange={handleStoreChange} />
+      {showStoreSelector && (
+        <StoreSelector selected={product.store} onChange={handleStoreChange} />
+      )}
 
       {/* Product image upload */}
       <div className="space-y-2">
@@ -87,7 +90,7 @@ export default function ProductForm({ product, onChange, onGenerate, isGeneratin
           type="text"
           value={product.name}
           onChange={(e) => onChange({ name: e.target.value })}
-          placeholder={isCabello ? "e.g. Baby Romper Set" : "e.g. iPhone 15 Pro Max"}
+          placeholder={isCabello ? "e.g. Baby Romper Set" : isCustom ? "e.g. Product Name" : "e.g. iPhone 15 Pro Max"}
           className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none focus:ring-2 transition-all"
           style={{ "--tw-ring-color": `${accent}50` } as React.CSSProperties}
           onFocus={(e) => { e.currentTarget.style.borderColor = accent; }}
@@ -146,7 +149,7 @@ export default function ProductForm({ product, onChange, onGenerate, isGeneratin
           type="text"
           value={product.badge ?? ""}
           onChange={(e) => onChange({ badge: e.target.value })}
-          placeholder={isCabello ? "e.g. NEW ARRIVAL" : "e.g. HOT DEAL"}
+          placeholder={isCabello ? "e.g. NEW ARRIVAL" : isCustom ? "e.g. FEATURED" : "e.g. HOT DEAL"}
           className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm focus:outline-none transition-all"
           onFocus={(e) => { e.currentTarget.style.borderColor = accent; }}
           onBlur={(e) => { e.currentTarget.style.borderColor = "#e5e7eb"; }}
@@ -162,6 +165,8 @@ export default function ProductForm({ product, onChange, onGenerate, isGeneratin
           placeholder={
             isCabello
               ? "e.g. Super soft organic cotton romper, perfect for babies 0-3 months. Machine washable."
+              : isCustom
+              ? "e.g. Describe your product here…"
               : "e.g. 6.7\" Super Retina XDR display, A17 Pro chip, 48MP camera system, titanium design."
           }
           rows={4}
@@ -179,9 +184,7 @@ export default function ProductForm({ product, onChange, onGenerate, isGeneratin
         style={{
           background: isGenerating
             ? "#9ca3af"
-            : isCabello
-            ? "linear-gradient(135deg, #f97316, #fbbf24)"
-            : "linear-gradient(135deg, #2596be, #0ea5e9)",
+            : `linear-gradient(135deg, ${accent}, ${accent}cc)`,
           boxShadow: isGenerating ? "none" : `0 4px 20px ${accent}50`,
         }}
       >

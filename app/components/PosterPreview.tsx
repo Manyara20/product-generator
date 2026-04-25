@@ -1,23 +1,23 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ProductData } from "@/app/types";
-import { storeConfigs } from "@/app/lib/storeConfigs";
+import { ProductData, StoreConfig } from "@/app/types";
 import { generatePoster } from "@/app/lib/posterGenerator";
 
 interface Props {
   product: ProductData;
+  config: StoreConfig;
   triggerGenerate: number;
   onGenerateComplete: () => void;
 }
 
-export default function PosterPreview({ product, triggerGenerate, onGenerateComplete }: Props) {
+export default function PosterPreview({ product, config, triggerGenerate, onGenerateComplete }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hasGenerated, setHasGenerated] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
-  const isCabello = product.store === "cabello";
-  const accent = isCabello ? "#d022b8" : "#2596be";
-  const config = storeConfigs[product.store];
+  const isCabello = config.id === "cabello";
+  const isCustom = config.id === "custom";
+  const accent = (isCabello || isCustom) ? config.primaryColor : "#2596be";
 
   useEffect(() => {
     if (triggerGenerate === 0) return;
@@ -57,7 +57,9 @@ export default function PosterPreview({ product, triggerGenerate, onGenerateComp
             onClick={handleDownload}
             className="flex items-center gap-1.5 px-4 py-2 rounded-lg text-white text-sm font-semibold transition-all"
             style={{
-              background: isCabello
+              background: isCustom
+                ? `linear-gradient(135deg, ${accent}, ${accent}bb)`
+                : isCabello
                 ? "linear-gradient(135deg, #2596be, #d022b8)"
                 : "linear-gradient(135deg, #2596be, #0ea5e9)",
               boxShadow: `0 2px 12px ${accent}40`,
@@ -80,9 +82,10 @@ export default function PosterPreview({ product, triggerGenerate, onGenerateComp
           <div
             className="absolute inset-0 flex flex-col items-center justify-center z-10"
             style={{
-              background: isCabello
-                ? "linear-gradient(135deg, #f0eeff, #ffe0f8)"
-                : "linear-gradient(135deg, #0f172a, #1e3a5f)",
+              background:
+                isCabello || isCustom
+                  ? `linear-gradient(135deg, ${accent}15, ${accent}30)`
+                  : "linear-gradient(135deg, #0f172a, #1e3a5f)",
             }}
           >
             <div
@@ -99,15 +102,12 @@ export default function PosterPreview({ product, triggerGenerate, onGenerateComp
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
               </svg>
             </div>
-            <p
-              className="font-bold text-base"
-              style={{ color: isCabello ? "#d022b8" : "#2596be" }}
-            >
+            <p className="font-bold text-base" style={{ color: accent }}>
               Your poster appears here
             </p>
             <p
               className="text-sm mt-1"
-              style={{ color: isCabello ? "#a01b88" : "rgba(148,209,235,0.7)" }}
+              style={{ color: isCabello || isCustom ? "#6b7280" : "rgba(148,209,235,0.7)" }}
             >
               Fill in the form and click Generate
             </p>

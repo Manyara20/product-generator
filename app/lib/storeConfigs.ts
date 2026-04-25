@@ -1,4 +1,4 @@
-import { StoreConfig } from "@/app/types";
+import { StoreConfig, CustomStoreData } from "@/app/types";
 
 export const storeConfigs: Record<string, StoreConfig> = {
   cabello: {
@@ -28,3 +28,21 @@ export const storeConfigs: Record<string, StoreConfig> = {
     watermark: null,
   },
 };
+
+export function buildCustomConfig(data: CustomStoreData): StoreConfig {
+  const primary = data.primaryColor || "#d022b8";
+  return {
+    id: "custom",
+    name: data.storeName || "My Store",
+    tagline: data.tagline || "Quality. Style. Value.",
+    primaryColor: primary,
+    secondaryColor: primary,
+    accentColor: primary,
+    bgGradient: ["#ffffff", "#f8f8ff"],
+    badgeColor: primary,
+    fontStyle: "playful",
+    category: data.category || "Products",
+    watermark: null,
+    logoUrl: data.logoUrl ?? "/logo.png",
+  };
+}

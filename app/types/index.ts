@@ -1,4 +1,4 @@
-export type StoreTheme = "cabello" | "protouch";
+export type StoreTheme = "cabello" | "protouch" | "custom";
 
 export interface StoreConfig {
   id: StoreTheme;
@@ -12,6 +12,7 @@ export interface StoreConfig {
   fontStyle: "playful" | "modern";
   category: string;
   watermark: string | null;
+  logoUrl?: string | null;
 }
 
 export interface ProductData {
@@ -24,4 +25,13 @@ export interface ProductData {
   store: StoreTheme;
   discount?: string;
   badge?: string;
+}
+
+export interface CustomStoreData {
+  storeName: string;
+  category: string;
+  primaryColor: string;
+  tagline: string;
+  logoFile: File | null;
+  logoUrl: string | null;
 }
