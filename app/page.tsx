@@ -6,8 +6,6 @@ import { storeConfigs, buildCustomConfig } from "@/app/lib/storeConfigs";
 import ProductForm from "@/app/components/ProductForm";
 import PosterPreview from "@/app/components/PosterPreview";
 import CustomStoreForm from "@/app/components/CustomStoreForm";
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5999716102520219"
-     crossOrigin="anonymous"></script>
 
 const defaultProduct: ProductData = {
   name: "",
